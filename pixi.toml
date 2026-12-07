@@ -10,6 +10,9 @@ version = "0.1.0"
 [dependencies]
 samtools = ">=1.25,<2"
 snakemake = ">=9.27.2,<10"
+pandas = ">=2.3.3,<3"
 
 [target.linux-64.dependencies]
 telseq = ">=0.0.2,<0.0.3"
+mosdepth = ">=0.3.3,<0.4"
+bamtools = "2.5.2.*"

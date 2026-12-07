@@ -1,0 +1,73 @@
+# Low-pass telomere length benchmark on GIAB HG008 (TelSeq).
+# Run: snakemake --cores 4 --configfile config/test.yaml
+MODE = config["mode"]
+SAMPLE = config["sample"]
+BAM = config["input_bam"]
+READ_LEN = config["read_length"]
+OUT = f"results/{MODE}"
+PAIRS = [(d, s) for d in config["depths"] for s in config["seeds"]]
+
+wildcard_constraints:
+    depth=r"\d+(\.\d+)?",
+    seed=r"\d+"
+
+def ds(kind, ext):
+    return [f"{OUT}/{kind}/{SAMPLE}.d{d}.s{s}.{ext}" for d, s in PAIRS]
+
+rule all:
+    input: f"{OUT}/summary/telseq_vs_depth.tsv"
+
+rule index:
+    input: "{path}.bam"
+    output: "{path}.bam.bai"
+    shell: "samtools index {input}"
+
+rule mosdepth_ref:
+    input: bam=BAM, bai=BAM + ".bai"
+    output: f"{OUT}/mosdepth/ref.mosdepth.summary.txt"
+    params: prefix=f"{OUT}/mosdepth/ref"
+    threads: 4
+    shell: "mosdepth -n --fast-mode -t {threads} {params.prefix} {input.bam}"
+
+rule mean_depth:
+    input: "{path}.mosdepth.summary.txt"
+    output: "{path}.meandepth.txt"
+    shell:
+        r"""awk '$1 ~ /^chr[0-9]+$/ {{len+=$2; bases+=$3}} END {{if (len==0) exit 1; printf "%.4f\n", bases/len}}' {input} > {output}"""
+
+rule downsample:
+    input: bam=BAM, bai=BAM + ".bai", depth=f"{OUT}/mosdepth/ref.meandepth.txt"
+    output: bam=temp(f"{OUT}/bams/{SAMPLE}.d{{depth}}.s{{seed}}.bam")
+    threads: 4
+    shell: "bash scripts/downsample.sh {input.bam} {input.depth} {wildcards.depth} {wildcards.seed} {output.bam} {threads}"
+
+rule mosdepth_ds:
+    input:
+        bam=f"{OUT}/bams/{SAMPLE}.d{{depth}}.s{{seed}}.bam",
+        bai=f"{OUT}/bams/{SAMPLE}.d{{depth}}.s{{seed}}.bam.bai"
+    output: f"{OUT}/mosdepth/{SAMPLE}.d{{depth}}.s{{seed}}.mosdepth.summary.txt"
+    params: prefix=f"{OUT}/mosdepth/{SAMPLE}.d{{depth}}.s{{seed}}"
+    threads: 2
+    shell: "mosdepth -n --fast-mode -t {threads} {params.prefix} {input.bam}"
+
+rule telseq_ref:
+    input: BAM
+    output: f"{OUT}/telseq/ref.telseq.tsv"
+    params: r=READ_LEN
+    shell: "telseq -m -r {params.r} {input} > {output}"
+
+rule telseq_ds:
+    input: f"{OUT}/bams/{SAMPLE}.d{{depth}}.s{{seed}}.bam"
+    output: f"{OUT}/telseq/{SAMPLE}.d{{depth}}.s{{seed}}.telseq.tsv"
+    params: r=READ_LEN
+    shell: "telseq -m -r {params.r} {input} > {output}"
+
+rule summarize:
+    input:
+        ref_telseq=f"{OUT}/telseq/ref.telseq.tsv",
+        ref_depth=f"{OUT}/mosdepth/ref.meandepth.txt",
+        ds_telseq=ds("telseq", "telseq.tsv"),
+        ds_depth=ds("mosdepth", "meandepth.txt")
+    output: f"{OUT}/summary/telseq_vs_depth.tsv"
+    params: pairs=PAIRS
+    script: "../scripts/summarize.py"
