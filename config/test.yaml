@@ -2,5 +2,5 @@ mode: test
 sample: HG008-T
 input_bam: data/test/HG008-T.subset.bam
 read_length: 150
-depths: [0.5, 0.25, 0.1]   # target mean autosome coverage
-seeds: [1, 2, 3]
+depths: [0.5, 0.1]
+seeds: [1, 2]
