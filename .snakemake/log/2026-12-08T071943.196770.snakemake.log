@@ -36,3 +36,36 @@ all                 1
 total              25
 
 Select jobs to execute...
+Execute 1 jobs...
+[Tue Dec  8 07:19:55 2026]
+localrule mosdepth_ref:
+    input: data/test/HG008-T.subset.bam, data/test/HG008-T.subset.bam.bai
+    output: results/test/mosdepth/ref.mosdepth.summary.txt
+    jobid: 4
+    reason: Missing output files: results/test/mosdepth/ref.mosdepth.summary.txt
+    threads: 4
+    resources: tmpdir=/tmp
+Select jobs to execute...
+[Tue Dec  8 07:21:07 2026]
+Finished jobid: 4 (Rule: mosdepth_ref)
+1 of 25 steps (4%) done
+Execute 2 jobs...
+[Tue Dec  8 07:21:07 2026]
+localrule telseq_ref:
+    input: data/test/HG008-T.subset.bam
+    output: results/test/telseq/ref.telseq.tsv
+    jobid: 2
+    reason: Missing output files: results/test/telseq/ref.telseq.tsv
+    resources: tmpdir=/tmp
+[Tue Dec  8 07:21:07 2026]
+localrule mean_depth:
+    input: results/test/mosdepth/ref.mosdepth.summary.txt
+    output: results/test/mosdepth/ref.meandepth.txt
+    jobid: 3
+    reason: Missing output files: results/test/mosdepth/ref.meandepth.txt; Input files updated by another job: results/test/mosdepth/ref.mosdepth.summary.txt
+    wildcards: path=results/test/mosdepth/ref
+    resources: tmpdir=/tmp
+[Tue Dec  8 07:21:07 2026]
+Finished jobid: 3 (Rule: mean_depth)
+2 of 25 steps (8%) done
+Select jobs to execute...
