@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Reproducible benchmarking of low-pass telomere length estimation on GIAB HG008"
+authors:
+  - family-names: Khanfar
+    given-names: Jenna
+    affiliation: "Mohamed bin Zayed University of Artificial Intelligence"
+license: MIT
+repository-code: "https://github.com/jennakhanfar/hg008-lowpass-telomere-benchmark"
+version: 0.1.0
+date-released: 2026-12-08
+type: software

@@ -1,0 +1,38 @@
+Assuming unrestricted shared filesystem usage.
+
+SNAKEMAKE
+=========
+  Date: 2026-12-08 07:19:43
+  Workflow ID: ab6d4488-0bae-418f-bc0e-2d0296f218ae
+  Platform: Linux-6.8.0-142-generic-x86_64-with-glibc2.39
+  Host: karakoram
+  User: jenna.khanfar
+  Snakemake version: 9.27.2
+  Python version: 3.13.18 | packaged by conda-forge | (main, Nov 27 2026, 04:06:01) [GCC 15.3.0]
+  Command: /storage/projects/jenna.khanfar/hg008-lowpass-telomere-benchmark/.pixi/envs/default/bin/snakemake --cores 4 --configfile config/test.yaml
+  Snakefile: /storage/projects/jenna.khanfar/hg008-lowpass-telomere-benchmark/workflow/Snakefile
+  Base directory: /storage/projects/jenna.khanfar/hg008-lowpass-telomere-benchmark/workflow
+  Run directory: /storage/projects/jenna.khanfar/hg008-lowpass-telomere-benchmark
+  Working directory: /storage/projects/jenna.khanfar/hg008-lowpass-telomere-benchmark
+  Config file(s): [PosixPath('/storage/projects/jenna.khanfar/hg008-lowpass-telomere-benchmark/config/test.yaml')]
+  Config MD5: 1d77482f6a4ab486cee8b833098c9a7f
+
+Building DAG of jobs...
+Using shell: /usr/bin/bash
+Provided cores: 4
+Rules claiming more threads will be scaled down.
+Job stats:
+job             count
+------------  -------
+mosdepth_ref        1
+telseq_ref          1
+mean_depth          5
+downsample          4
+index               4
+telseq_ds           4
+mosdepth_ds         4
+summarize           1
+all                 1
+total              25
+
+Select jobs to execute...
