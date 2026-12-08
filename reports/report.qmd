@@ -1,0 +1,73 @@
+---
+title: "Low-pass telomere length estimation on GIAB HG008-T"
+author: "Jenna Khanfar"
+format:
+  html:
+    embed-resources: true
+    code-fold: true
+jupyter: python3
+---
+
+```{python}
+#| include: false
+import os, glob, json
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+
+mode = os.environ.get("REPORT_MODE", "test")
+df = pd.read_csv(f"results/{mode}/summary/telseq_vs_depth.tsv", sep="\t")
+ref = df[df.kind == "reference"].iloc[0]
+ds = df[df.kind == "downsample"].copy()
+ds["ratio"] = ds.tl_kb / ref.tl_kb
+x = 1 / ds.measured_depth
+y = ds.ratio - 1
+k = float((x * y).sum() / (x * x).sum())
+ds["tl_corrected"] = ds.tl_kb / (1 + k / ds.measured_depth)
+rmse_raw = float(np.sqrt(((ds.tl_kb - ref.tl_kb) ** 2).mean()))
+rmse_cor = float(np.sqrt(((ds.tl_corrected - ref.tl_kb) ** 2).mean()))
+
+def conda_version(name):
+    hits = glob.glob(os.path.join(os.environ["CONDA_PREFIX"], "conda-meta", f"{name}-[0-9]*.json"))
+    return json.load(open(hits[0]))["version"] if hits else "n/a"
+```
+
+## Summary
+
+This report ran in **`{python} mode`** mode. The reference TelSeq estimate is
+**`{python} f"{ref.tl_kb:.2f}"` kb** at `{python} f"{ref.measured_depth:.2f}"`x mean
+autosome coverage. Across the downsamples, the root-mean-square error against the reference
+is `{python} f"{rmse_raw:.2f}"` kb before correction and `{python} f"{rmse_cor:.2f}"` kb
+after a one-parameter correction (k = `{python} f"{k:.3f}"`), where
+corrected = estimate / (1 + k / depth). The correction is fitted on these same data, so it
+illustrates the method and is not a validation.
+
+## Estimates by depth
+
+```{python}
+#| label: fig-tl-depth
+#| fig-cap: "TelSeq telomere length estimate against measured mean autosome coverage for seeded downsamples of HG008-T. The dashed line is the estimate from the full-depth input."
+#| fig-alt: "Line plot of TelSeq telomere length in kilobases against sequencing coverage on a logarithmic axis, with one line per random seed and a dashed horizontal line marking the reference estimate."
+fig, ax = plt.subplots(figsize=(6, 4))
+for s, g in ds.groupby("seed"):
+    ax.plot(g.measured_depth, g.tl_kb, "o-", label=f"seed {int(s)}")
+ax.axhline(ref.tl_kb, ls="--", color="black", label="reference")
+ax.set_xscale("log")
+ax.set_xlabel("Measured mean autosome coverage (x)")
+ax.set_ylabel("TelSeq estimate (kb)")
+ax.legend()
+plt.show()
+```
+
+```{python}
+#| label: tbl-estimates
+#| tbl-cap: "TelSeq estimates before and after the depth correction."
+ds[["target_depth", "seed", "measured_depth", "tl_kb", "tl_corrected"]].round(3)
+```
+
+## Software versions
+
+```{python}
+for tool in ["telseq", "samtools", "mosdepth", "snakemake", "bamtools"]:
+    print(f"{tool}: {conda_version(tool)}")
+```

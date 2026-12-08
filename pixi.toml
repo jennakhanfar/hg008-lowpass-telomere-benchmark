@@ -2,17 +2,22 @@
 authors = ["Jenna Khanfar <jenna.khanfar@mbzuai.ac.ae>"]
 channels = ["conda-forge", "bioconda"]
 name = "hg008-lowpass-telomere-benchmark"
-platforms = ["osx-arm64", "linux-64"]
+platforms = [ "linux-64", "osx-64"]
 version = "0.1.0"
 
 [tasks]
+fetch-test-data = "bash scripts/fetch_test_data.sh"
+analyse = "snakemake --cores 4 --configfile config/test.yaml"
+report = "quarto render reports/report.qmd"
+reproduce = [{ task = "fetch-test-data" }, { task = "analyse" }, { task = "report" }]
 
 [dependencies]
 samtools = ">=1.25,<2"
 snakemake = ">=9.27.2,<10"
 pandas = ">=2.3.3,<3"
-
-[target.linux-64.dependencies]
 telseq = ">=0.0.2,<0.0.3"
 mosdepth = ">=0.3.3,<0.4"
 bamtools = "2.5.2.*"
+matplotlib = ">=3.11.2,<4"
+jupyter = ">=1.1.1,<2"
+quarto = ">=1.11.9,<2"
