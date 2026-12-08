@@ -15,6 +15,10 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
+# Quarto runs from reports/, but results live at the repository root
+if os.path.basename(os.getcwd()) == "reports":
+    os.chdir("..")
+
 mode = os.environ.get("REPORT_MODE", "test")
 df = pd.read_csv(f"results/{mode}/summary/telseq_vs_depth.tsv", sep="\t")
 ref = df[df.kind == "reference"].iloc[0]
