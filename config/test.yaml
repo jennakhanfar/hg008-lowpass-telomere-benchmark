@@ -1,0 +1,6 @@
+mode: test
+sample: HG008-T
+input_bam: data/test/HG008-T.subset.bam
+read_length: 150
+depths: [0.5, 0.1]
+seeds: [1, 2]

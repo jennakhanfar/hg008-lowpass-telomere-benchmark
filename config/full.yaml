@@ -1,0 +1,6 @@
+mode: full
+sample: HG008-T
+input_bam: data/HG008-T_Illumina_195x_GRCh38-GIABv3.bam
+read_length: 150
+depths: [30, 10, 1, 0.1]
+seeds: [1, 2, 3]

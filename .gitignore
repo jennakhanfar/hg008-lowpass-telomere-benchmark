@@ -1,3 +1,6 @@
 data/
 results/
 .pixi/
+*.out
+*.err
+.snakemake/
