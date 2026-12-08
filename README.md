@@ -27,11 +27,12 @@ Not for this project. The data come from McDaniel et al., *Scientific Data* 12, 
 
 ## How do I reproduce the analyses?
 
-Test mode (a ~1.9 GB download; the whole run takes tens of minutes):
+Test mode (a ~1.9 GB download; the whole run takes tens of minutes). First install [Pixi](https://pixi.sh) (`curl -fsSL https://pixi.sh/install.sh | bash`). On an Apple-silicon Mac, also run `softwareupdate --install-rosetta --agree-to-license` once.
 
 ```bash
 git clone https://github.com/jennakhanfar/hg008-lowpass-telomere-benchmark
 cd hg008-lowpass-telomere-benchmark
+git checkout v0.1.0   # the released version; leave this line out to use the latest main
 pixi install --locked
 pixi run reproduce
 ```
